@@ -1,0 +1,15 @@
+#!/bin/sh
+# Resolve the current default on the actual push destination. Leave stdin for Git's ref list.
+set -eu
+default=$(git ls-remote --symref -- "$2" HEAD </dev/null | awk '$1=="ref:" && $3=="HEAD" {print $2}')
+case "$default" in
+  refs/heads/?*) ;;
+  *) echo "Cannot verify the remote default branch. Push stopped." >&2; exit 1 ;;
+esac
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$default" ]; then
+    echo "Use a pull request for $default (CONTRIBUTING.md)." >&2
+    exit 1
+  fi
+done
+exit 0
